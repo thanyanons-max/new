@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'officer' | 'executive' | 'staff';
+export type UserRole = 'admin' | 'officer' | 'executive' | 'staff' | 'guest';
 export type UserStatus = 'active' | 'suspended';
 
 export interface UserProfile {
@@ -198,5 +198,6 @@ export interface SchoolSettings {
   principalPosition: string;
   vehicleOfficerName: string;
   vehicleOfficerPosition: string;
+  enableDemoModeSwitching?: boolean;
   telegramConfig: TelegramConfig;
 }

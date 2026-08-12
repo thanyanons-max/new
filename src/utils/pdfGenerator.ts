@@ -1,4 +1,5 @@
 import { Booking, SchoolSettings, Vehicle, Driver } from '../types';
+import { formatThaiFullDate } from './dateUtils';
 
 export const generateForm3HTML = (
   booking: Booking,
@@ -6,20 +7,9 @@ export const generateForm3HTML = (
   vehicle?: Vehicle,
   driver?: Driver
 ): string => {
-  const formatThaiDate = (dateStr: string) => {
-    if (!dateStr) return '............';
-    const [y, m, d] = dateStr.split('-');
-    const thaiMonths = [
-      'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-      'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-    ];
-    const yearBE = parseInt(y, 10) + 543;
-    return `${parseInt(d, 10)} ${thaiMonths[parseInt(m, 10) - 1]} ${yearBE}`;
-  };
-
-  const createdDateFormatted = formatThaiDate(booking.createdAt.split(' ')[0]);
-  const depDateFormatted = formatThaiDate(booking.departureDate);
-  const retDateFormatted = formatThaiDate(booking.returnDate);
+  const createdDateFormatted = formatThaiFullDate(booking.createdAt.split(' ')[0]);
+  const depDateFormatted = formatThaiFullDate(booking.departureDate);
+  const retDateFormatted = formatThaiFullDate(booking.returnDate);
 
   return `
 <!DOCTYPE html>
@@ -27,28 +17,31 @@ export const generateForm3HTML = (
 <head>
   <meta charset="UTF-8">
   <title>ใบขออนุญาตใช้รถยนต์ส่วนกลาง (แบบ 3) - ${booking.bookingNo}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
   <style>
     @media print {
       body { margin: 0; padding: 15mm; }
       .no-print { display: none; }
     }
     body {
-      font-family: 'Sarabun', 'TH Sarabun PSK', sans-serif;
-      font-size: 15pt;
-      line-height: 1.5;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12pt;
+      line-height: 1.6;
       color: #000;
       background-color: #fff;
       padding: 20px;
       max-width: 800px;
       margin: 0 auto;
     }
-    .header { text-align: center; font-weight: bold; font-size: 18pt; margin-bottom: 15px; }
-    .doc-no { text-align: right; font-size: 14pt; margin-bottom: 10px; }
-    .writing-at { text-align: right; margin-bottom: 5px; }
-    .date-row { text-align: right; margin-bottom: 20px; }
+    .header { text-align: center; font-weight: 700; font-size: 16pt; margin-bottom: 15px; }
+    .doc-no { text-align: right; font-size: 12pt; margin-bottom: 10px; font-weight: 500; }
+    .writing-at { text-align: right; margin-bottom: 5px; font-size: 12pt; }
+    .date-row { text-align: right; margin-bottom: 20px; font-size: 12pt; }
     .indent { text-indent: 2.5em; }
-    .form-group { margin-bottom: 10px; text-align: justify; }
-    .dot-line { border-bottom: 1px dotted #000; display: inline-block; padding: 0 5px; font-weight: bold; }
+    .form-group { margin-bottom: 12px; text-align: justify; font-size: 12pt; }
+    .dot-line { border-bottom: 1px dotted #000; display: inline-block; padding: 0 5px; font-weight: 600; }
     .signature-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -56,18 +49,21 @@ export const generateForm3HTML = (
       margin-top: 30px;
     }
     .signature-box {
-      border: 1px solid #ccc;
+      border: 1px solid #999;
       padding: 12px;
       border-radius: 6px;
-      font-size: 13pt;
+      font-size: 11pt;
+      line-height: 1.5;
     }
     .btn-print {
+      font-family: 'Prompt', sans-serif;
       background-color: #1e40af;
       color: white;
       padding: 10px 20px;
       border: none;
       border-radius: 6px;
       font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
       margin-bottom: 20px;
     }

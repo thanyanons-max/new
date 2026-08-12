@@ -392,11 +392,12 @@ export const DEFAULT_SCHOOL_SETTINGS: SchoolSettings = {
   schoolName: 'โรงเรียนชัยนาทพิทยาคม (หรือโรงเรียนสังกัด สพฐ.)',
   schoolAddress: 'เลขที่ 123 ถนนวงษ์โต ตำบลในเมือง อำเภอเมืองชัยนาท จังหวัดชัยนาท 17000',
   schoolPhone: '056-411-111',
-  schoolLogoUrl: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&q=80&w=200',
+  schoolLogoUrl: '',
   principalName: 'ดร.วิโรจน์ เจริญยิ่ง',
   principalPosition: 'ผู้อำนวยการโรงเรียนชัยนาทพิทยาคม',
   vehicleOfficerName: 'นายประสิทธิ์ ตรวจงาน',
   vehicleOfficerPosition: 'เจ้าหน้าที่พัสดุและยานพาหนะ',
+  enableDemoModeSwitching: true,
   telegramConfig: {
     botToken: '',
     chatId: '',

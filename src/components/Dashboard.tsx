@@ -1,5 +1,6 @@
 import React from 'react';
 import { Vehicle, Booking, Driver, MaintenanceRecord } from '../types';
+import { formatThaiFullDate, formatThaiDateRange } from '../utils/dateUtils';
 import {
   Car,
   CheckCircle2,
@@ -156,7 +157,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex items-center space-x-2">
                 <CalendarDays className="w-5 h-5 text-blue-600" />
                 <h2 className="font-bold text-slate-800 text-lg">
-                  📅 ตารางการใช้รถวันนี้ ({new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })})
+                  📅 ตารางการใช้รถวันนี้ ({formatThaiFullDate(new Date())})
                 </h2>
               </div>
               <button
@@ -283,7 +284,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-amber-900 font-mono">{b.bookingNo}</span>
                       <span className="text-[10px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full font-semibold">
-                        {b.departureDate}
+                        {formatThaiDateRange(b.departureDate, b.returnDate)}
                       </span>
                     </div>
 

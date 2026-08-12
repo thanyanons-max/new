@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MaintenanceRecord, Vehicle, SchoolSettings } from '../types';
+import { formatThaiFullDate } from '../utils/dateUtils';
 import { sendTelegramNotification, formatMaintenanceMsg } from '../utils/telegram';
 import { Wrench, Plus, CheckCircle2, AlertTriangle, Clock, ShieldAlert, DollarSign } from 'lucide-react';
 
@@ -156,7 +157,7 @@ export const MaintenanceManager: React.FC<MaintenanceManagerProps> = ({
                   <p className="text-xs text-slate-600">{m.issueDescription}</p>
 
                   <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
-                    <span>📅 วันที่แจ้ง: {m.reportDate}</span>
+                    <span>📅 วันที่แจ้ง: {formatThaiFullDate(m.reportDate)}</span>
                     <span>🛠️ อู่/ศูนย์: {m.repairShop || 'ไม่ระบุ'}</span>
                     <span>💰 ประมาณการ: {m.estimatedCost?.toLocaleString()} บาท</span>
                   </div>

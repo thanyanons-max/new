@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FuelLog, Vehicle, Booking } from '../types';
+import { formatThaiFullDate } from '../utils/dateUtils';
 import { Fuel, Gauge, DollarSign, Calendar, Plus, FileText, CheckCircle2 } from 'lucide-react';
 
 interface FuelAndMileageProps {
@@ -151,7 +152,7 @@ export const FuelAndMileage: React.FC<FuelAndMileageProps> = ({
                 return (
                   <tr key={log.id} className="hover:bg-slate-50">
                     <td className="p-3">
-                      <div className="font-bold text-slate-900">{log.date}</div>
+                      <div className="font-bold text-slate-900">{formatThaiFullDate(log.date)}</div>
                       <div className="text-[11px] text-slate-500">{log.gasStation}</div>
                     </td>
                     <td className="p-3 font-semibold text-slate-800">

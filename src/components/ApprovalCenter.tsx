@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Booking, Vehicle, Driver, SchoolSettings, UserRole } from '../types';
+import { formatThaiFullDate, formatThaiDateRange } from '../utils/dateUtils';
 import {
   sendTelegramNotification,
   formatApprovalMsg,
@@ -274,8 +275,8 @@ export const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
                     <p className="text-[11px] text-slate-600 line-clamp-1 mt-0.5">
                       <b>ไป:</b> {b.destination}
                     </p>
-                    <p className="text-[10px] text-slate-400 mt-1">
-                      📅 {b.departureDate} ({b.departureTime} น.)
+                    <p className="text-[10px] text-slate-500 mt-1">
+                      📅 {formatThaiDateRange(b.departureDate, b.returnDate)}
                     </p>
                   </div>
                 );
@@ -337,10 +338,10 @@ export const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
                     <span>กำหนดการเดินทาง:</span>
                   </p>
                   <p className="text-slate-800 font-medium">
-                    ขาไป: {activeBooking.departureDate} เวลา {activeBooking.departureTime} น.
+                    ขาไป: {formatThaiFullDate(activeBooking.departureDate)} เวลา {activeBooking.departureTime} น.
                   </p>
                   <p className="text-slate-800 font-medium">
-                    ขากลับ: {activeBooking.returnDate} เวลา {activeBooking.returnTime} น.
+                    ขากลับ: {formatThaiFullDate(activeBooking.returnDate)} เวลา {activeBooking.returnTime} น.
                   </p>
                   <p className="text-slate-600">
                     ผู้โดยสาร: {activeBooking.passengerCount} คน | สัมภาระ:{' '}
@@ -405,7 +406,7 @@ export const ApprovalCenter: React.FC<ApprovalCenterProps> = ({
                   <div className="p-3 bg-rose-50 border border-rose-300 rounded-xl text-rose-800 text-xs flex items-center space-x-2">
                     <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
                     <div>
-                      <b>⚠️ เตือนคนขับติดภารกิจซ้อน!</b> พนักงานขับรถท่านนี้มีกำหนดการไปราชการเรื่อง "{driverConflict.destination}" ในช่วงเวลา {driverConflict.departureDate} เช่นกัน
+                      <b>⚠️ เตือนคนขับติดภารกิจซ้อน!</b> พนักงานขับรถท่านนี้มีกำหนดการไปราชการเรื่อง "{driverConflict.destination}" ในช่วงเวลา {formatThaiDateRange(driverConflict.departureDate, driverConflict.returnDate)} เช่นกัน
                     </div>
                   </div>
                 )}

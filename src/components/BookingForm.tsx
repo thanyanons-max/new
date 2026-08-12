@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Vehicle, Booking, SchoolSettings } from '../types';
 import { VehicleSelectorCard } from './VehicleSelectorCard';
+import { formatThaiFullDate } from '../utils/dateUtils';
 import { sendTelegramNotification, formatNewBookingMsg } from '../utils/telegram';
 import {
   Calendar,
@@ -270,6 +271,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
             </div>
+            {formData.departureDate && (
+              <p className="text-[11px] text-blue-700 font-semibold mt-1">
+                {formatThaiFullDate(formData.departureDate)}
+              </p>
+            )}
           </div>
 
           <div>
@@ -294,6 +300,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({
               required
               className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"
             />
+            {formData.returnDate && (
+              <p className="text-[11px] text-blue-700 font-semibold mt-1">
+                {formatThaiFullDate(formData.returnDate)}
+              </p>
+            )}
           </div>
 
           <div>

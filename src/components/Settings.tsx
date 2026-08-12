@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { SchoolSettings, UserRole } from '../types';
-import { Settings as SettingsIcon, Building, User, Save, RotateCcw, Download, Upload, CheckCircle2, Lock, LogIn, ShieldAlert } from 'lucide-react';
+import { Settings as SettingsIcon, Building, User, Save, RotateCcw, Download, Upload, CheckCircle2, Lock, LogIn, ShieldAlert, Image, ToggleLeft, ToggleRight, Shield, Car, Trash2 } from 'lucide-react';
 
 interface SettingsProps {
   settings: SchoolSettings;
@@ -40,7 +40,7 @@ export const Settings: React.FC<SettingsProps> = ({
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
             เพื่อความปลอดภัยของข้อมูลโรงเรียนและแบบฟอร์มเอกสารทางราชการ
-            เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถปรับเปลี่ยนชื่อโรงเรียน ลายเซ็นหัวเอกสาร หรือสำรองข้อมูล
+            เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่สามารถปรับเปลี่ยนชื่อโรงเรียน โลโก้แอป สลับระบบล็อกอิน หรือสำรองข้อมูล
           </p>
         </div>
 
@@ -64,6 +64,24 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const [form, setForm] = useState<SchoolSettings>(settings);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert('ไฟล์รูปขนาดใหญ่เกินไป กรุณาเลือกไฟล์ขนาดไม่เกิน 5MB');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          setForm((prev) => ({ ...prev, schoolLogoUrl: reader.result as string }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,8 +128,69 @@ export const Settings: React.FC<SettingsProps> = ({
         <div className="space-y-4 text-xs">
           <h2 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2 flex items-center gap-2">
             <Building className="w-4 h-4 text-blue-600" />
-            <span>1. ข้อมูลสถานศึกษา (แสดงในแบบฟอร์มขอใช้รถ)</span>
+            <span>1. ข้อมูลสถานศึกษา & โลโก้แอปพลิเคชัน</span>
           </h2>
+
+          {/* Logo Upload Card */}
+          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+            <label className="block font-bold text-slate-800">
+              🖼️ โลโก้แอปพลิเคชัน / สถานศึกษา (แสดงบน Navbar และแบบฟอร์มเอกสาร)
+            </label>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div className="w-20 h-20 bg-white rounded-2xl border border-slate-300 shadow-sm p-2 flex items-center justify-center shrink-0">
+                {form.schoolLogoUrl ? (
+                  <img
+                    src={form.schoolLogoUrl}
+                    alt="App Logo"
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <div className="text-center text-slate-400">
+                    <Car className="w-8 h-8 mx-auto text-blue-600" />
+                    <span className="text-[10px] block font-bold mt-1">โลโก้เริ่มต้น</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 flex-1 w-full text-left">
+                <input
+                  type="file"
+                  ref={logoInputRef}
+                  onChange={handleLogoFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => logoInputRef.current?.click()}
+                    className="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload className="w-4 h-4" />
+                    <span>อัปโหลดรูปโลโก้ (แนบไฟล์รูปภาพ)</span>
+                  </button>
+
+                  {form.schoolLogoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, schoolLogoUrl: '' })}
+                      className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs rounded-xl border border-rose-200 transition-colors flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>ใช้โลโก้เริ่มต้น</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  * รองรับไฟล์ภาพ PNG, JPG, WEBP, SVG (แนะนำรูปทรงกลมหรือสี่เหลี่ยมจัตุรัส ขนาดไม่เกิน 5MB)
+                </p>
+              </div>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
@@ -193,6 +272,57 @@ export const Settings: React.FC<SettingsProps> = ({
                 className="w-full px-3 py-2 rounded-xl border border-slate-300"
               />
             </div>
+          </div>
+
+          <h2 className="font-bold text-slate-900 text-base border-b border-slate-100 pb-2 pt-4 flex items-center gap-2">
+            <Shield className="w-4 h-4 text-amber-600" />
+            <span>3. ความปลอดภัยและการเข้าสู่ระบบ (Authentication Mode)</span>
+          </h2>
+
+          <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <div className="font-bold text-slate-900 flex items-center gap-2">
+                <span>ระบบสลับสิทธิ์ทดสอบแบบ Quick Switch / Demo Accounts</span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${
+                  form.enableDemoModeSwitching !== false
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                    : 'bg-rose-100 text-rose-800 border-rose-300'
+                }`}>
+                  {form.enableDemoModeSwitching !== false ? 'เปิดอยู่ (Demo Active)' : 'ปิดแล้ว (Real Login Only)'}
+                </span>
+              </div>
+              <p className="text-slate-600 text-[11px] leading-relaxed">
+                หาก <b>"ปิดระบบ Demo"</b> ปุ่มสลับสิทธิ์ทดสอบด่วนบนแถบ Navbar และรายชื่อบัญชีทดสอบในหน้าล็อกอินจะถูกซ่อนไว้ 
+                ผู้ใช้งานทุกคนจะต้องล็อกอินด้วย <b>Username และ Password จริง</b> ที่สร้างขึ้นในระบบเท่านั้น
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setForm({
+                  ...form,
+                  enableDemoModeSwitching: form.enableDemoModeSwitching === false ? true : false,
+                })
+              }
+              className={`p-1.5 rounded-2xl border transition-all shrink-0 cursor-pointer flex items-center gap-1.5 px-3 font-bold ${
+                form.enableDemoModeSwitching !== false
+                  ? 'bg-emerald-600 text-white border-emerald-700 shadow-md'
+                  : 'bg-slate-200 text-slate-700 border-slate-300'
+              }`}
+            >
+              {form.enableDemoModeSwitching !== false ? (
+                <>
+                  <ToggleRight className="w-5 h-5 text-white" />
+                  <span>เปิดโหมด Demo</span>
+                </>
+              ) : (
+                <>
+                  <ToggleLeft className="w-5 h-5 text-slate-500" />
+                  <span>ปิดโหมด Demo</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 

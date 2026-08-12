@@ -250,6 +250,11 @@ export const UserManager: React.FC<UserManagerProps> = ({
   const suspendedCount = users.filter((u) => u.status === 'suspended').length;
 
   const roleLabels: Record<UserRole, { label: string; badge: string; icon: any }> = {
+    guest: {
+      label: 'บุคคลทั่วไป (Guest)',
+      badge: 'bg-slate-100 text-slate-800 border-slate-300',
+      icon: User,
+    },
     admin: {
       label: 'ผู้ดูแลระบบ (Admin)',
       badge: 'bg-amber-100 text-amber-900 border-amber-300',

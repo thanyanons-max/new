@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Booking, Vehicle, Driver, UserRole } from '../types';
+import { formatThaiFullDate, formatThaiDateRange } from '../utils/dateUtils';
 import {
   Search,
   Filter,
@@ -53,6 +54,7 @@ export const BookingList: React.FC<BookingListProps> = ({
   const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
 
   const isAdmin = currentRole === 'admin';
+  const isGuest = currentRole === 'guest';
 
   const handleAdminSaveBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,6 +143,19 @@ export const BookingList: React.FC<BookingListProps> = ({
         </button>
       </div>
 
+      {/* Admin-only Edit Notice Banner for non-admins */}
+      {!isAdmin && (
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 shadow-sm">
+          <span className="flex items-center gap-2 font-medium">
+            <Shield className="w-4 h-4 text-amber-600 shrink-0" />
+            <span><b>หมายเหตุสิทธิ์:</b> การปรับเปลี่ยน/แก้ไขรายละเอียดคำขอจองรถในหน้านี้ สามารถทำได้โดย <b>ผู้ดูแลระบบ (Admin)</b> เท่านั้น</span>
+          </span>
+          <span className="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md font-bold shrink-0">
+            Admin Only
+          </span>
+        </div>
+      )}
+
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
         <div className="relative w-full sm:w-80">
@@ -222,10 +237,13 @@ export const BookingList: React.FC<BookingListProps> = ({
                     {/* Dates & Destination */}
                     <td className="p-3 space-y-0.5">
                       <div className="font-bold text-blue-900 flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                        <Calendar className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                         <span>
-                          {b.departureDate} ({b.departureTime} น.)
+                          {formatThaiDateRange(b.departureDate, b.returnDate)}
                         </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-medium">
+                        เวลา {b.departureTime} น. - {b.returnTime} น.
                       </div>
                       <div className="text-slate-600 line-clamp-1">
                         <b>ไป:</b> {b.destination}
@@ -284,7 +302,13 @@ export const BookingList: React.FC<BookingListProps> = ({
                                 ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100'
                                 : 'text-amber-600 bg-amber-50 hover:bg-amber-100'
                             }`}
-                            title={b.postTripLog ? 'แก้ไขบันทึกหลังเดินทาง' : 'บันทึกหลังเดินทาง (ไมล์/น้ำมัน)'}
+                            title={
+                              isGuest
+                                ? 'ดูข้อมูลหลังเดินทาง (โหมดอ่านอย่างเดียวสำหรับ Guest)'
+                                : b.postTripLog
+                                ? 'แก้ไขบันทึกหลังเดินทาง'
+                                : 'บันทึกหลังเดินทาง (ไมล์/น้ำมัน)'
+                            }
                           >
                             <Gauge className="w-4 h-4" />
                           </button>
@@ -295,14 +319,14 @@ export const BookingList: React.FC<BookingListProps> = ({
                           <button
                             onClick={() => setEditingBooking(b)}
                             className="p-1.5 text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer"
-                            title="แก้ไขคำขอจองนี้ (สิทธิ์ Admin)"
+                            title="แก้ไขรายละเอียดคำขอจอง (สิทธิ์ Admin)"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                         )}
 
-                        {/* Admin Delete Booking or User Cancel */}
-                        {isAdmin ? (
+                        {/* Admin Delete / Cancel Booking Button */}
+                        {isAdmin && (
                           <button
                             onClick={() => {
                               if (onDeleteBooking) {
@@ -312,20 +336,10 @@ export const BookingList: React.FC<BookingListProps> = ({
                               }
                             }}
                             className="p-1.5 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer"
-                            title="ลบคำขอจองนี้ออกจากระบบ (สิทธิ์ Admin)"
+                            title="ลบ/ยกเลิกคำขอจองนี้ (สิทธิ์ Admin)"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                        ) : (
-                          b.status === 'pending' && (
-                            <button
-                              onClick={() => onCancelBooking(b.id)}
-                              className="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                              title="ยกเลิกการจอง"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )
                         )}
                       </div>
                     </td>

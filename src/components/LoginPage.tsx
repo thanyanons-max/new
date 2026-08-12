@@ -19,6 +19,7 @@ import {
 interface LoginPageProps {
   currentRole: UserRole;
   users?: UserProfile[];
+  enableDemoModeSwitching?: boolean;
   onLoginSuccess: (role: UserRole, userProfile?: UserProfile) => void;
   onClose?: () => void;
   isModal?: boolean;
@@ -91,6 +92,7 @@ export const DEMO_ACCOUNTS = [
 export const LoginPage: React.FC<LoginPageProps> = ({
   currentRole,
   users = [],
+  enableDemoModeSwitching = true,
   onLoginSuccess,
   onClose,
   isModal = false,
@@ -218,7 +220,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
             onSubmit={handleCustomLogin}
-            className="lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4"
+            className={
+              enableDemoModeSwitching
+                ? 'lg:col-span-5 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4'
+                : 'lg:col-span-12 max-w-lg mx-auto w-full bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-4 shadow-sm'
+            }
           >
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
               <Key className="w-4 h-4 text-blue-600" />
@@ -266,75 +272,89 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <span>เข้าสู่ระบบระบบงาน</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                onLoginSuccess('guest', undefined);
+                if (onClose) onClose();
+              }}
+              className="w-full py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition-all flex items-center justify-center space-x-1.5 cursor-pointer mt-2"
+            >
+              <User className="w-3.5 h-3.5 text-slate-500" />
+              <span>เข้าใช้งานในฐานะ บุคคลทั่วไป (Guest)</span>
+            </button>
           </form>
 
-          {/* 2. One-click Quick Role Switching Cards */}
-          <div className="lg:col-span-7 space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>หรือคลิกสลับสิทธิ์เข้าสู่ระบบทันที (Demo Accounts)</span>
-              </h2>
-              <span className="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full border border-slate-200">
-                1-Click Switch
-              </span>
-            </div>
+          {/* 2. One-click Quick Role Switching Cards (Demo Mode Only) */}
+          {enableDemoModeSwitching && (
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span>หรือคลิกสลับสิทธิ์เข้าสู่ระบบทันที (Demo Accounts)</span>
+                </h2>
+                <span className="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full border border-slate-200">
+                  1-Click Switch
+                </span>
+              </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const Icon = acc.icon;
-                const isCurrent = currentRole === acc.role;
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {DEMO_ACCOUNTS.map((acc) => {
+                  const Icon = acc.icon;
+                  const isCurrent = currentRole === acc.role;
 
-                return (
-                  <div
-                    key={acc.role}
-                    onClick={() => handleQuickLogin(acc)}
-                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between hover:scale-[1.02] ${
-                      isCurrent
-                        ? 'bg-blue-50/80 border-blue-400 shadow-md ring-2 ring-blue-500/30'
-                        : 'bg-white hover:bg-slate-50 border-slate-200 shadow-sm'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${acc.badgeColor}`}
-                        >
-                          <Icon className="w-3 h-3" />
-                          <span>{acc.badge}</span>
-                        </span>
-                        {isCurrent && (
-                          <span className="text-[10px] bg-blue-600 text-white font-extrabold px-1.5 py-0.5 rounded-md">
-                            ใช้งานอยู่
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="font-bold text-xs text-slate-900">{acc.name}</p>
-                      <p className="text-[11px] text-slate-500">{acc.position}</p>
-
-                      <div className="mt-2 text-[10px] text-slate-400 font-mono bg-slate-50 p-1.5 rounded-lg border border-slate-100 flex items-center justify-between">
-                        <span>
-                          User: <b className="text-slate-700">{acc.username}</b>
-                        </span>
-                        <span>
-                          Pass: <b className="text-slate-700">{acc.password}</b>
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="mt-3 w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] rounded-xl shadow-sm transition-colors flex items-center justify-center space-x-1"
+                  return (
+                    <div
+                      key={acc.role}
+                      onClick={() => handleQuickLogin(acc)}
+                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between hover:scale-[1.02] ${
+                        isCurrent
+                          ? 'bg-blue-50/80 border-blue-400 shadow-md ring-2 ring-blue-500/30'
+                          : 'bg-white hover:bg-slate-50 border-slate-200 shadow-sm'
+                      }`}
                     >
-                      <span>เข้าใช้งานสิทธิ์นี้</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                );
-              })}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <span
+                            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${acc.badgeColor}`}
+                          >
+                            <Icon className="w-3 h-3" />
+                            <span>{acc.badge}</span>
+                          </span>
+                          {isCurrent && (
+                            <span className="text-[10px] bg-blue-600 text-white font-extrabold px-1.5 py-0.5 rounded-md">
+                              ใช้งานอยู่
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="font-bold text-xs text-slate-900">{acc.name}</p>
+                        <p className="text-[11px] text-slate-500">{acc.position}</p>
+
+                        <div className="mt-2 text-[10px] text-slate-400 font-mono bg-slate-50 p-1.5 rounded-lg border border-slate-100 flex items-center justify-between">
+                          <span>
+                            User: <b className="text-slate-700">{acc.username}</b>
+                          </span>
+                          <span>
+                            Pass: <b className="text-slate-700">{acc.password}</b>
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="mt-3 w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] rounded-xl shadow-sm transition-colors flex items-center justify-center space-x-1"
+                      >
+                        <span>เข้าใช้งานสิทธิ์นี้</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* 3. Role Access Matrix Helper */}

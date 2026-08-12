@@ -60,9 +60,11 @@ import { Eye, FileText, CheckCircle2, X } from 'lucide-react';
 export default function App() {
   // Application Primary State
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
-  const [currentRole, setCurrentRole] = useState<UserRole>('staff');
+  const [currentRole, setCurrentRole] = useState<UserRole>('guest');
   const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
   const [showLoginModal, setShowLoginModal] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>(() => loadVehicles());
   const [drivers, setDrivers] = useState<Driver[]>(() => loadDrivers());
@@ -107,6 +109,16 @@ export default function App() {
   useEffect(() => {
     saveUsers(users);
   }, [users]);
+
+  // Restrict guest users to allowed tabs only
+  useEffect(() => {
+    if (currentRole === 'guest') {
+      const guestAllowed: TabType[] = ['dashboard', 'booking-form', 'bookings-list', 'calendar', 'drivers'];
+      if (!guestAllowed.includes(activeTab)) {
+        setActiveTab('dashboard');
+      }
+    }
+  }, [currentRole, activeTab]);
 
   // Derived Counts
   const pendingApprovalsCount = bookings.filter((b) => b.status === 'pending').length;
@@ -278,6 +290,14 @@ export default function App() {
         onNewBookingClick={() => setActiveTab('booking-form')}
         onOpenTelegramModal={() => setActiveTab('telegram')}
         onOpenAiAssistant={() => setShowAiModal(true)}
+        onToggleSidebar={() => {
+          // On mobile screens, toggle mobile drawer. On desktop, toggle collapse
+          if (window.innerWidth < 1024) {
+            setIsMobileMenuOpen((prev) => !prev);
+          } else {
+            setIsSidebarCollapsed((prev) => !prev);
+          }
+        }}
       />
 
       {/* Main Layout Container */}
@@ -289,6 +309,12 @@ export default function App() {
           pendingApprovalsCount={pendingApprovalsCount}
           maintenanceCount={maintenanceCount}
           currentRole={currentRole}
+          currentUser={currentUserProfile}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+          isMobileOpen={isMobileMenuOpen}
+          onCloseMobile={() => setIsMobileMenuOpen(false)}
+          onOpenLoginModal={() => setShowLoginModal(true)}
         />
 
         {/* Content View Container */}
@@ -566,6 +592,7 @@ export default function App() {
         <PostTripModal
           booking={selectedBookingForPostTrip}
           vehicle={vehicles.find((v) => v.id === selectedBookingForPostTrip.vehicleId)}
+          currentRole={currentRole}
           onClose={() => setSelectedBookingForPostTrip(null)}
           onSavePostTripLog={handleSavePostTripLog}
         />
@@ -581,6 +608,7 @@ export default function App() {
         <LoginPage
           currentRole={currentRole}
           users={users}
+          enableDemoModeSwitching={settings.enableDemoModeSwitching !== false}
           isModal={true}
           onClose={() => setShowLoginModal(false)}
           onLoginSuccess={(newRole, userProfile) => {

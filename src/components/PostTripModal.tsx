@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Booking, Vehicle, FuelLog } from '../types';
-import { Gauge, Fuel, CheckCircle2, DollarSign, X } from 'lucide-react';
+import { Booking, Vehicle, FuelLog, UserRole } from '../types';
+import { Gauge, Fuel, CheckCircle2, DollarSign, X, Shield } from 'lucide-react';
 
 interface PostTripModalProps {
   booking: Booking;
   vehicle?: Vehicle;
+  currentRole?: UserRole;
   onClose: () => void;
   onSavePostTripLog: (bookingId: string, postLog: any, newFuelLog?: FuelLog) => void;
 }
@@ -12,9 +13,11 @@ interface PostTripModalProps {
 export const PostTripModal: React.FC<PostTripModalProps> = ({
   booking,
   vehicle,
+  currentRole,
   onClose,
   onSavePostTripLog,
 }) => {
+  const isGuest = currentRole === 'guest';
   const currentMileage = vehicle?.currentMileage || 84250;
 
   const [form, setForm] = useState({
@@ -32,6 +35,11 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (isGuest) {
+      alert('สิทธิ์บุคคลทั่วไป (Guest) ไม่สามารถบันทึกหรือแก้ไขข้อมูลหลังเดินทางได้');
+      return;
+    }
 
     const postLog = {
       actualDepartureTime: form.actualDepartureTime,
@@ -88,6 +96,13 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
           </button>
         </div>
 
+        {isGuest && (
+          <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-xl flex items-center gap-2 shadow-sm">
+            <Shield className="w-4 h-4 text-amber-600 shrink-0" />
+            <span><b>โหมดอ่านอย่างเดียว (Guest):</b> สิทธิ์บุคคลทั่วไปสามารถดูข้อมูลได้อย่างเดียว ไม่สามารถบันทึกหรือแก้ไขข้อมูลหลังเดินทางได้</span>
+          </div>
+        )}
+
         <div className="space-y-3 text-xs">
           <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <p className="font-bold text-slate-800">ภารกิจ: {booking.purpose}</p>
@@ -99,9 +114,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">เวลาออกจริง</label>
               <input
                 type="time"
+                disabled={isGuest}
                 value={form.actualDepartureTime}
                 onChange={(e) => setForm({ ...form, actualDepartureTime: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -109,9 +125,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">เวลากลับจริง</label>
               <input
                 type="time"
+                disabled={isGuest}
                 value={form.actualReturnTime}
                 onChange={(e) => setForm({ ...form, actualReturnTime: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -119,9 +136,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">เลขไมล์ก่อนออก (กม.)</label>
               <input
                 type="number"
+                disabled={isGuest}
                 value={form.startMileage}
                 onChange={(e) => setForm({ ...form, startMileage: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -129,9 +147,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">เลขไมล์เมื่อกลับถึง (กม.)</label>
               <input
                 type="number"
+                disabled={isGuest}
                 value={form.endMileage}
                 onChange={(e) => setForm({ ...form, endMileage: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-blue-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold text-blue-900 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -145,9 +164,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">ปริมาณน้ำมันที่เติม (ลิตร)</label>
               <input
                 type="number"
+                disabled={isGuest}
                 value={form.fuelAddedLiters}
                 onChange={(e) => setForm({ ...form, fuelAddedLiters: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -155,9 +175,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
               <label className="block font-bold text-slate-700 mb-1">ค่าใช้จ่ายน้ำมัน (บาท)</label>
               <input
                 type="number"
+                disabled={isGuest}
                 value={form.fuelCostBaht}
                 onChange={(e) => setForm({ ...form, fuelCostBaht: Number(e.target.value) })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-emerald-800"
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-emerald-800 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
               />
             </div>
           </div>
@@ -166,9 +187,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
             <label className="block font-bold text-slate-700 mb-1">เลขที่ใบเสร็จรับเงิน</label>
             <input
               type="text"
+              disabled={isGuest}
               value={form.receiptNo}
               onChange={(e) => setForm({ ...form, receiptNo: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -176,9 +198,10 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
             <label className="block font-bold text-slate-700 mb-1">สภาพรถ / สรุปปัญหาระหว่างเดินทาง</label>
             <textarea
               rows={2}
+              disabled={isGuest}
               value={form.issuesNotes}
               onChange={(e) => setForm({ ...form, issuesNotes: e.target.value })}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 disabled:bg-slate-100 disabled:text-slate-600 disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -189,15 +212,17 @@ export const PostTripModal: React.FC<PostTripModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl"
           >
-            ยกเลิก
+            {isGuest ? 'ปิดหน้าต่าง' : 'ยกเลิก'}
           </button>
-          <button
-            type="submit"
-            className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-md flex items-center gap-1.5"
-          >
-            <CheckCircle2 className="w-4 h-4" />
-            <span>บันทึกและปิดงาน (เสร็จสิ้น)</span>
-          </button>
+          {!isGuest && (
+            <button
+              type="submit"
+              className="px-5 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>บันทึกและปิดงาน (เสร็จสิ้น)</span>
+            </button>
+          )}
         </div>
       </form>
     </div>
